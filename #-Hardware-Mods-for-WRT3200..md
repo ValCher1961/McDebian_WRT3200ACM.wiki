@@ -34,7 +34,7 @@ The location of the fan installation on the radiator is shown in the drawing. Re
 
 ![](https://github.com/ValCher1961/McDebian_WRT3200ACM/blob/master/hardware-mods/Radiator.png)
 
-# 3. Fan effect
+## 3. Fan effect
 
 The processor temperature schedule when compiling the kernel on the WRT3200ACM router without using a fan.
 
