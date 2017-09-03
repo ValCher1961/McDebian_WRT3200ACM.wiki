@@ -1,5 +1,3 @@
-# Hardware Mods for WRT3200.
-
 ## 1. Why this has been done.
 I compile the kernel at the WRT3200ACM, when compiling the kernel, the processor is very heavily loaded and the heat is high, the temperature on the processor has reached 100°C, which I think is not an acceptable value.
 I decided to install a cooling fan on the processor radiator in the chassis, as in the WRT1900AC v1 router model.
