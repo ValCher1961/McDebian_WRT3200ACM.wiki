@@ -23,3 +23,6 @@ The J13 connector for the fan can be selected at your discretion. The fan needs 
 _**Attention!**_ 
 Soldering of elements is carried out by an air soldering station with temperature control. For soldering, use a low-temperature solder (melting point not more than 190 degrees Celsius) and neutral flux. After soldering, clean all places from the flux residues. 
 
+Rework the radiator according to the drawing.
+
+
