@@ -6,8 +6,7 @@ I decided to install a cooling fan on the processor radiator in the chassis, as 
 
 ## 2. How to do this.
 The blue color (see schema) shows the items that need to be installed on the staff of the router board. 
-The red color shows the items for which there is no space on the router board. These items must be connected to existing items on the router board, as shown in the diagram and photos. The red dots on the schematic and the board show the soldering locations of the elements.
-
+The red color shows the items for which there is no space on the router board. These items must be connected to existing items on the router board, as shown in the diagram and photos.
 **Scheme**
 
 ![](https://github.com/ValCher1961/McDebian_WRT3200ACM/blob/master/hardware-mods/scheme.png)
