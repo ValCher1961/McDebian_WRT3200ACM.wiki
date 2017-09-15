@@ -13,7 +13,7 @@ CONFIG_CFG80211_CRDA_SUPPORT=y
 
 * Compile the kernel and modules and sew the router.
 
-* Also in Debian, the packets of wireless-regdb and IW and the region (country) in/etc/default/crda (e.g. REGDOMIAN=DE) must be installed.
+* Also in Debian, the packets of wireless-regdb and IW and the region (country) in/etc/default/crda (e.g. REGDOMAIN=DE) must be installed.
 
 In the end, we'll get the next result.
 
