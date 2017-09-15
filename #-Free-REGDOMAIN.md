@@ -1,6 +1,10 @@
 Currently, all Linksys routers, after the release of the 06.2016 year, are programmed for use in a specific regulatory domain without the possibility of changing the region. That is, if you try to change the region for some reason, you will not be able to do so. In general, the reasons for changing the region may vary, for example, if you have moved from America to Europe or vice versa, or bought a router that is not appropriate for your region. Using such a device in a non-region, you will violate the established rules of your host region. Thus, using the European version of the router in the American region, your router will broadcast 12 and 13 channels of range 2, 4 GHz, which would violate the FCC standards and, using the American version in Europe, violate the norms of ETSI.
+
+
    There's been a lot of talk about this in the forums, but because the driver refused to change the regulatory domain as much as possible, everything stays the same.
-   To solve this problem, there is a small mwlwifi driver patch that is applied during the kernel module compilation phase.
+
+
+To solve this problem, there is a small mwlwifi driver patch that is applied during the kernel module compilation phase.
 
 To do this, you need to:
 * In the kernel configuration file, enable CRDA support.
@@ -10,6 +14,8 @@ CONFIG_CFG80211_INTERNAL_REGDB=y
 CONFIG_CFG80211_CRDA_SUPPORT=y
 ````
 * Place the database wireless-regdb - db.txt in ' net/wireless/db.txt '.
+
+* Install patch on mwlwifi driver.
 
 * Compile the kernel and modules and sew the router.
 
