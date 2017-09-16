@@ -15,7 +15,7 @@ CONFIG_CFG80211_CRDA_SUPPORT=y
 ````
 * Place the database wireless-regdb - db.txt in ' net/wireless/db.txt '.
 
-* Install patch on mwlwifi driver.
+* Install patch.regfree on mwlwifi driver.
 
 * Compile the kernel and modules and sew the router.
 
