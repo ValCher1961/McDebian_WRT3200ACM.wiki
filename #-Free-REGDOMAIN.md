@@ -13,7 +13,7 @@ To solve this problem, there is a small mwlwifi driver patch that is applied dur
 CONFIG_CFG80211_INTERNAL_REGDB=y
 CONFIG_CFG80211_CRDA_SUPPORT=y
 ````
-* Place the database wireless-regdb - db.txt in ' net/wireless/db.txt '.
+* Place the database _db.txt_ assembly of a kernel _net/wireless/db.txt_.
 
 * Install _patch.regfree_ on mwlwifi driver.
 
