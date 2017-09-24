@@ -6,7 +6,7 @@ Currently, all Linksys routers, after the release of the 06.2016 year, are progr
 
 To solve this problem, there is a small mwlwifi driver patch that is applied during the kernel module compilation phase.
 
-To do this, you need to:
+**To do this, you need to:**
 * In the kernel configuration file, enable CRDA support.
 
 ````
@@ -15,13 +15,13 @@ CONFIG_CFG80211_CRDA_SUPPORT=y
 ````
 * Place the database wireless-regdb - db.txt in ' net/wireless/db.txt '.
 
-* Install patch.regfree on mwlwifi driver.
+* Install _patch.regfree_ on mwlwifi driver.
 
 * Compile the kernel and modules and sew the router.
 
-* Also in Debian, the packets of wireless-regdb and IW and the region (country) in/etc/default/crda (e.g. REGDOMAIN=DE) must be installed.
+* Also in Debian, the packets of _wireless-regdb_ and _iw_ and the region (country) in _/etc/default/crda_ (e.g. REGDOMAIN=DE) must be installed.
 
-In the end, we'll get the next result.
+**In the end, we'll get the next result.**
 
 ``````````
 root@wrt3200acm:/# cat /sys/kernel/debug/ieee80211/phy0/mwlwifi/info
