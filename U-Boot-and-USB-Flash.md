@@ -1,0 +1,149 @@
+As it turned out U-boot WRT3200ACM can directly work with USB-Flash.
+U-Boot supports FAT, EXT2, and EXT4 file systems. FAT and EXT2 only supports read, EXT4 - read/write.
+For example, let's take a USB-flash and create on it three partitions with file systems FAT32, EXT2 and EXT4.
+
+Install USB-Flash in the USB/SATA port we give the command -
+```
+Marvell>> usb reset
+(Re)start USB...
+USB0:   Port (usbActive) : 0    Interface (usbType = 2) : USB EHCI 1.00
+scanning bus 0 for devices... 2 USB Device(s) found
+       scanning usb for storage devices... 1 Storage Device(s) found
+       scanning usb for ethernet devices... 0 Ethernet Device(s) found
+```
+We look at information about the Hub and the connected device -
+```
+Marvell>> usb info
+1: Hub,  USB Revision 2.0
+ - u-boot EHCI Host Controller
+ - Class: Hub
+ - PacketSize: 64  Configurations: 1
+ - Vendor: 0x0000  Product 0x0000 Version 1.0
+   Configuration: 1
+   - Interfaces: 1 Self Powered 0mA
+     Interface: 0
+     - Alternate Setting 0, Endpoints: 1
+     - Class Hub
+     - Endpoint 1 In Interrupt MaxPacket 8 Interval 255ms
+
+2: Mass Storage,  USB Revision 2.10
+ - Jetflash Mass Storage Device F6413224200006BA
+ - Class: (from Interface) Mass Storage
+ - PacketSize: 64  Configurations: 1
+ - Vendor: 0x8564  Product 0x1000 Version 1.0
+   Configuration: 1
+   - Interfaces: 1 Bus Powered 200mA
+     Interface: 0
+     - Alternate Setting 0, Endpoints: 2
+     - Class Mass Storage, Transp. SCSI, Bulk only
+     - Endpoint 2 Out Bulk MaxPacket 512
+     - Endpoint 1 In Bulk MaxPacket 512
+```
+You can see the partitions of the mapped drive and the types of file systems -
+```
+Marvell>> usb part
+
+Partition Map for USB device 0  --   Partition Type: DOS
+
+Part    Start Sector    Num Sectors     UUID            Type
+  1     2048            10485760        00000000-01     0b
+  2     10487808        10485760        00000000-02     83
+  3     20973568        11384832        00000000-03     83
+```
+Here you can see the contents of the volumes - 
+```
+Marvell>> fatls usb 0:1
+   995328   uboot-v004-wrt3200.bin
+   995868   uboot-v100-wrt3200.bin
+
+2 file(s), 0 dir(s)
+
+Marvell>> ext2ls usb 0:2
+<DIR>       4096 .
+<DIR>       4096 ..
+<DIR>      16384 lost+found
+            8283 armada-385-linksys-venom.dts
+<DIR>       4096 WRT32X_gpl
+         5056103 wrt3200-v1-kernel-4.14.22.img
+
+Marvell>> ext4ls usb 0:3
+<DIR>       4096 .
+<DIR>       4096 ..
+<DIR>      16384 lost+found
+```
+Now we can copy the files we need from USB-flash to the router memory, for example from the first partition -
+```
+Marvell>> fatload usb 0:1 0x1000000 uboot-v100-wrt3200.bin
+reading uboot-v100-wrt3200.bin
+995868 bytes read in 52 ms (18.3 MiB/s)
+```
+or from the second partition -
+```
+Marvell>> ext2load usb 0:2 0x2000000 wrt3200-v1-kernel-4.14.22.img
+5056103 bytes read in 239 ms (20.2 MiB/s)
+```
+Then we can transfer the information to the desired NAND partition from the router's memory, for example, write the kernel.
+Preview the names of the partitions and their absolute addresses -
+```
+Marvell>> mtdparts
+
+device nand0 <armada-nand>, # parts = 11
+ #: name                size            offset          mask_flags
+ 0: uboot               0x000000200000          0x000000000000          1
+ 1: u_env               0x000000020000          0x000000200000          0
+ 2: s_env               0x000000040000          0x000000220000          0
+ 3: devinfo             0x000000040000          0x0000007e0000          0
+ 4: sysdiag             0x0000001e0000          0x000000820000          0
+ 5: ubifs               0x00000a000000          0x000000a00000          0
+ 6: kernel              0x000005000000          0x000000a00000          0
+ 7: rootfs              0x000004a00000          0x000001000000          0
+ 8: alt_kernel          0x000005000000          0x000005a00000          0
+ 9: alt_rootfs          0x000004a00000          0x000006000000          0
+10: syscfg              0x000005600000          0x00000aa00000          0
+```
+Select the NAND device number, in our case - `0` and clean the `kernel` and `alt_kernel` partitions -
+```
+Marvell>> nand device 0
+Marvell>> nand erase.part kernel; nand erase.part alt_kernel 
+
+NAND erase.part: device 0 offset 0xa00000, size 0x5000000
+Erasing at 0x59e0000 -- 100% complete.
+OK
+
+NAND erase.part: device 0 offset 0x5a00000, size 0x5000000
+Erasing at 0xa9e0000 -- 100% complete.
+OK
+```
+Write from memory to NAND kernel partitions
+Note: You must recalculate the length of the wrt3200-v1-kernel-4.14.22.img file from the DEC system to HEX.
+`5056103 -> 0x4D2667`
+```
+Marvell>> nand write 0x2000000 0x0a00000 0x4D2667
+
+NAND write: device 0 offset 0xa00000, size 0x4d2667
+ 5056103 bytes written: OK
+Marvell>> nand write 0x2000000 0x5a00000 0x4D2667
+
+NAND write: device 0 offset 0x5a00000, size 0x4d2667
+ 5056103 bytes written: OK
+```
+Also we can write the contents of NAND section in USB-flash, for example we will do it with U-boot -
+```
+Marvell>> nand device 0
+Marvell>> nand read 2000000 0 0x200000
+
+NAND read: device 0 offset 0x0, size 0x200000
+ 2097152 bytes read: OK
+
+Marvell>> ext4write usb 0:3 /mtd0.bin 0x2000000 0x200000
+File System is consistent
+update journal finished
+```
+Let's check what we got on the disk -
+```
+Marvell>> ext4ls usb 0:3
+<DIR>       4096 .
+<DIR>       4096 ..
+<DIR>      16384 lost+found
+         2097152 mtd0.bin
+```
