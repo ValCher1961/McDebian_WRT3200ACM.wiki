@@ -114,9 +114,10 @@ NAND erase.part: device 0 offset 0x5a00000, size 0x5000000
 Erasing at 0xa9e0000 -- 100% complete.
 OK
 ```
-Write from memory to NAND kernel partitions
-Note: You must recalculate the length of the wrt3200-v1-kernel-4.14.22.img file from the DEC system to HEX.
-`5056103 -> 0x4D2667`
+Write from memory to NAND kernel partitions.
+
+_Note: You must recalculate the length of the wrt3200-v1-kernel-4.14.22.img file from the DEC system to HEX -
+5056103 -> 0x4D2667._
 ```
 Marvell>> nand write 0x2000000 0x0a00000 0x4D2667
 
