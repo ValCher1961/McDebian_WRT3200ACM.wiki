@@ -132,7 +132,7 @@ NAND write: device 0 offset 0x5a00000, size 0x4d2667
 **Also we can write the contents of NAND section in USB-flash, for example we will do it with U-boot -**
 ```
 Marvell>> nand device 0
-Marvell>> nand read 2000000 0 0x200000
+Marvell>> nand read 0x2000000 0 0x200000
 
 NAND read: device 0 offset 0x0, size 0x200000
  2097152 bytes read: OK
