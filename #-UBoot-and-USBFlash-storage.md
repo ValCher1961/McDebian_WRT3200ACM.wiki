@@ -2,7 +2,7 @@ As it turned out U-boot WRT3200ACM can directly work with USB-Flash.
 U-Boot supports FAT, EXT2, and EXT4 file systems. FAT and EXT2 only supports read, EXT4 - read/write.
 For example, let's take a USB-flash and create on it three partitions with file systems FAT32, EXT2 and EXT4.
 
-Install USB-Flash in the USB/SATA port we give the command -
+**Install USB-Flash in the USB/SATA port we give the command -**
 ```
 Marvell>> usb reset
 (Re)start USB...
@@ -11,7 +11,7 @@ scanning bus 0 for devices... 2 USB Device(s) found
        scanning usb for storage devices... 1 Storage Device(s) found
        scanning usb for ethernet devices... 0 Ethernet Device(s) found
 ```
-We look at information about the Hub and the connected device -
+**We look at information about the Hub and the connected device -**
 ```
 Marvell>> usb info
 1: Hub,  USB Revision 2.0
@@ -39,7 +39,7 @@ Marvell>> usb info
      - Endpoint 2 Out Bulk MaxPacket 512
      - Endpoint 1 In Bulk MaxPacket 512
 ```
-You can see the partitions of the mapped drive and the types of file systems -
+**You can see the partitions of the mapped drive and the types of file systems -**
 ```
 Marvell>> usb part
 
@@ -50,7 +50,7 @@ Part    Start Sector    Num Sectors     UUID            Type
   2     10487808        10485760        00000000-02     83
   3     20973568        11384832        00000000-03     83
 ```
-Here you can see the contents of the volumes - 
+**Here you can see the contents of the volumes -** 
 ```
 Marvell>> fatls usb 0:1
    995328   uboot-v004-wrt3200.bin
@@ -71,19 +71,20 @@ Marvell>> ext4ls usb 0:3
 <DIR>       4096 ..
 <DIR>      16384 lost+found
 ```
-Now we can copy the files we need from USB-flash to the router memory, for example from the first partition -
+**Now we can copy the files we need from USB-flash to the router memory, for example from the first partition -**
 ```
 Marvell>> fatload usb 0:1 0x1000000 uboot-v100-wrt3200.bin
 reading uboot-v100-wrt3200.bin
 995868 bytes read in 52 ms (18.3 MiB/s)
 ```
-or from the second partition -
+**or from the second partition -**
 ```
 Marvell>> ext2load usb 0:2 0x2000000 wrt3200-v1-kernel-4.14.22.img
 5056103 bytes read in 239 ms (20.2 MiB/s)
 ```
-Then we can transfer the information to the desired NAND partition from the router's memory, for example, write the kernel.
-Preview the names of the partitions and their absolute addresses -
+**Then we can transfer the information to the desired NAND partition from the router's memory, for example, write the kernel.**
+
+**Preview he names of the partitions and their absolute addresses -**
 ```
 Marvell>> mtdparts
 
@@ -101,7 +102,7 @@ device nand0 <armada-nand>, # parts = 11
  9: alt_rootfs          0x000004a00000          0x000006000000          0
 10: syscfg              0x000005600000          0x00000aa00000          0
 ```
-Select the NAND device number, in our case - `0` and clean the `kernel` and `alt_kernel` partitions -
+**Select the NAND device number, in our case - `0` and clean the `kernel` and `alt_kernel` partitions -**
 ```
 Marvell>> nand device 0
 Marvell>> nand erase.part kernel; nand erase.part alt_kernel 
@@ -114,10 +115,10 @@ NAND erase.part: device 0 offset 0x5a00000, size 0x5000000
 Erasing at 0xa9e0000 -- 100% complete.
 OK
 ```
-Write from memory to NAND kernel partitions.
+**Write from memory to NAND kernel partitions.**
 
-_Note: You must recalculate the length of the wrt3200-v1-kernel-4.14.22.img file from the DEC system to HEX -
-5056103 -> 0x4D2667._
+_Note: You must recalculate the length of the wrt3200-v1-kernel-4.14.22.img file from the DEC system to HEX 
+[5056103 -> 0x4D2667]_
 ```
 Marvell>> nand write 0x2000000 0x0a00000 0x4D2667
 
@@ -128,7 +129,7 @@ Marvell>> nand write 0x2000000 0x5a00000 0x4D2667
 NAND write: device 0 offset 0x5a00000, size 0x4d2667
  5056103 bytes written: OK
 ```
-Also we can write the contents of NAND section in USB-flash, for example we will do it with U-boot -
+**Also we can write the contents of NAND section in USB-flash, for example we will do it with U-boot -**
 ```
 Marvell>> nand device 0
 Marvell>> nand read 2000000 0 0x200000
@@ -140,7 +141,7 @@ Marvell>> ext4write usb 0:3 /mtd0.bin 0x2000000 0x200000
 File System is consistent
 update journal finished
 ```
-Let's check what we got on the disk -
+**Let's check what we got on the disk -**
 ```
 Marvell>> ext4ls usb 0:3
 <DIR>       4096 .
