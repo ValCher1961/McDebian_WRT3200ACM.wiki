@@ -1,6 +1,6 @@
-As it turned out U-boot WRT3200ACM can directly work with USB-Flash.
-U-Boot supports FAT, EXT2, and EXT4 file systems. FAT and EXT2 only supports read, EXT4 - read/write.
-For example, let's take a USB-flash and create on it three partitions with file systems FAT32, EXT2 and EXT4.
+As it turned out, U-Boot WRT3200ACM can directly work with USB-Flash. U-Boot supports FAT, EXT2 and EXT4 file systems. FAT and EXT2 support read - only, EXT4 - read/write.
+The ability to exchange data via USB-Flash drive allows you to more flexibly organize the debugging of the new router software and partially abandon the use of the TFTP-server.
+For clarity of use, take a USB-Flash drive and create on it three sections with the file system FAT32, EXT2 and EXT4.
 
 **Install USB-Flash in the USB/SATA port we give the command -**
 ```
@@ -83,8 +83,7 @@ Marvell>> ext2load usb 0:2 0x2000000 wrt3200-v1-kernel-4.14.22.img
 5056103 bytes read in 239 ms (20.2 MiB/s)
 ```
 **Then we can transfer the information to the desired NAND partition from the router's memory, for example, write the kernel.**
-
-**Preview he names of the partitions and their absolute addresses -**
+ **Preview he names of the partitions and their absolute addresses -**
 ```
 Marvell>> mtdparts
 
