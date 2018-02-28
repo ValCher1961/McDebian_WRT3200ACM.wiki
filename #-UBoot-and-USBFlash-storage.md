@@ -148,3 +148,52 @@ Marvell>> ext4ls usb 0:3
 <DIR>      16384 lost+found
          2097152 mtd0.bin
 ```
+**Practical application**
+
+You can also implement to start the router with USB flash storage without using NAND.
+To do this, for example, in the root of the Mcdebian file system, place the kernel image file my-kernel-rango.img. In order to start the router looking for a kernel image on USB-Flash storage, you need to change the environment variables Nandboot and Altnandboot -
+```
+Marvell>> setenv nandboot 'usb reset;ext2load usb 0:1 $defaultLoadAddr my-kernel-rango.img;bootm $defaultLoadAddr'
+Marvell>> setenv altnandboot 'usb reset;ext2load usb 0:1 $defaultLoadAddr my-kernel-rango.img;bootm $defaultLoadAddr'
+Marvell>> saveenv
+Saving Environment to NAND...
+U-ENV offset == 0x200000
+Erasing Nand...
+Writing to Nand... U-ENV offset == 0x200000
+U-ENV offset == 0x200000
+done
+Marvell>> reset
+.
+.
+.
+auto_recovery_check changes bootcmd: run altnandboot
+Hit any key to stop autoboot:  0
+(Re)start USB...
+USB0:   Port (usbActive) : 0    Interface (usbType = 2) : USB EHCI 1.00
+scanning bus 0 for devices... 2 USB Device(s) found
+       scanning usb for storage devices... 1 Storage Device(s) found
+       scanning usb for ethernet devices... 0 Ethernet Device(s) found
+5056103 bytes read in 239 ms (20.2 MiB/s)
+## Booting kernel from Legacy Image at 02000000 ...
+   Image Name:   kernel
+   Created:      2018-02-26   0:40:57 UTC
+   Image Type:   ARM Linux Kernel Image (uncompressed)
+   Data Size:    5056039 Bytes = 4.8 MiB
+   Load Address: 00008000
+   Entry Point:  00008000
+   Verifying Checksum ... OK
+   Loading Kernel Image ... OK
+OK
+
+Starting kernel ...
+
+[    0.000000] Booting Linux on physical CPU 0x0
+[    0.000000] Linux version 4.14.22 (root@wrt3200acm) (gcc version 5.4.1 20160919 (15:5.4.1+svn241155-1)) #1 SMP Mon Feb 26 03:39:22 MSK 2
+```
+Now your router will not use NAND.
+To return the router to its original factory state, it is enough in U-boot to execute the command -
+```
+Marvell>> resetenv
+Erasing 0x200000 - 0x220000:[Done]
+Warning: Default Environment Variables will take effect Only after RESET
+```
