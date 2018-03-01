@@ -151,7 +151,7 @@ Marvell>> ext4ls usb 0:3
 **Practical application**
 
 You can also implement to start the router with USB flash storage without using NAND.
-To do this, for example, in the root of the Mcdebian file system, place the kernel image file my-kernel-rango.img. In order to start the router looking for a kernel image on USB-Flash storage, you need to change the environment variables Nandboot and Altnandboot -
+To do this, for example, in the root of the Mcdebian file system, place the kernel image file my-kernel-rango.img. In order to start the router looking for a kernel image on USB-Flash storage, you need to change the environment variables `nandboot` and `altnandboot` -
 ```
 Marvell>> setenv nandboot 'usb reset;ext2load usb 0:1 $defaultLoadAddr my-kernel-rango.img;bootm $defaultLoadAddr'
 Marvell>> setenv altnandboot 'usb reset;ext2load usb 0:1 $defaultLoadAddr my-kernel-rango.img;bootm $defaultLoadAddr'
