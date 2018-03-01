@@ -1,8 +1,10 @@
-As it turned out, U-Boot WRT3200ACM can directly work with USB-Flash. U-Boot supports FAT, EXT2 and EXT4 file systems. FAT and EXT2 support read - only, EXT4 - read/write.
+# Using USB-Flash drive in U-boot.
+
+As it turned out, U-Boot WRT3200ACM can directly work with USB-Flash drive. U-Boot supports FAT, EXT2 and EXT4 file systems. FAT and EXT2 support read - only, EXT4 - read/write.
 The ability to exchange data via USB-Flash drive allows you to more flexibly organize the debugging of the new router software and partially abandon the use of the TFTP-server.
 For clarity of use, take a USB-Flash drive and create on it three sections with the file system FAT32, EXT2 and EXT4.
 
-**Install USB-Flash in the USB/SATA port we give the command -**
+**Install USB-Flash drive in the USB/SATA port we give the command -**
 ```
 Marvell>> usb reset
 (Re)start USB...
@@ -64,14 +66,14 @@ Marvell>> ext2ls usb 0:2
 <DIR>      16384 lost+found
             8283 armada-385-linksys-venom.dts
 <DIR>       4096 WRT32X_gpl
-         5056103 wrt3200-v1-kernel-4.14.22.img
+         5056103 my-kernel-rango.img
 
 Marvell>> ext4ls usb 0:3
 <DIR>       4096 .
 <DIR>       4096 ..
 <DIR>      16384 lost+found
 ```
-**Now we can copy the files we need from USB-flash to the router memory, for example from the first partition -**
+**Now we can copy the files we need from USB-Flash drive to the router memory, for example from the first partition -**
 ```
 Marvell>> fatload usb 0:1 0x1000000 uboot-v100-wrt3200.bin
 reading uboot-v100-wrt3200.bin
@@ -79,7 +81,7 @@ reading uboot-v100-wrt3200.bin
 ```
 **or from the second partition -**
 ```
-Marvell>> ext2load usb 0:2 0x2000000 wrt3200-v1-kernel-4.14.22.img
+Marvell>> ext2load usb 0:2 0x2000000 my-kernel-rango.img
 5056103 bytes read in 239 ms (20.2 MiB/s)
 ```
 **Then we can transfer the information to the desired NAND partition from the router's memory, for example, write the kernel.**
@@ -116,7 +118,7 @@ OK
 ```
 **Write from memory to NAND kernel partitions.**
 
-_Note: You must recalculate the length of the wrt3200-v1-kernel-4.14.22.img file from the DEC system to HEX 
+_Note: You must recalculate the length of the my-kernel-rango.img file from the DEC system to HEX 
 [5056103 -> 0x4D2667]_
 ```
 Marvell>> nand write 0x2000000 0x0a00000 0x4D2667
@@ -128,7 +130,7 @@ Marvell>> nand write 0x2000000 0x5a00000 0x4D2667
 NAND write: device 0 offset 0x5a00000, size 0x4d2667
  5056103 bytes written: OK
 ```
-**Also we can write the contents of NAND partition in USB-flash, for example we will do it with U-boot -**
+**Also we can write the contents of NAND partition in USB-Flash drive, for example we will do it with U-boot -**
 ```
 Marvell>> nand device 0
 Marvell>> nand read 0x2000000 0 0x200000
@@ -140,7 +142,7 @@ Marvell>> ext4write usb 0:3 /mtd0.bin 0x2000000 0x200000
 File System is consistent
 update journal finished
 ```
-**Let's check that the file is written on USB-Flash -**
+**Let's check that the file is written on USB-Flash drive -**
 ```
 Marvell>> ext4ls usb 0:3
 <DIR>       4096 .
@@ -150,8 +152,8 @@ Marvell>> ext4ls usb 0:3
 ```
 **Practical application**
 
-You can also implement to start the router with USB flash storage without using NAND.
-To do this, for example, in the root of the Mcdebian file system, place the kernel image file my-kernel-rango.img. In order to start the router looking for a kernel image on USB-Flash storage, you need to change the environment variables `nandboot` and `altnandboot` -
+You can also implement to start the router with USB-Flash drive without using NAND.
+To do this, for example, in the root of the McDebian file system, place the kernel image file my-kernel-rango.img. In order to start the router looking for a kernel image on USB-Flash drive, you need to change the environment variables `nandboot` and `altnandboot` -
 ```
 Marvell>> setenv nandboot 'usb reset;ext2load usb 0:1 $defaultLoadAddr my-kernel-rango.img;bootm $defaultLoadAddr'
 Marvell>> setenv altnandboot 'usb reset;ext2load usb 0:1 $defaultLoadAddr my-kernel-rango.img;bootm $defaultLoadAddr'
@@ -196,4 +198,71 @@ To return the router to its original factory state, it is enough in U-boot to ex
 Marvell>> resetenv
 Erasing 0x200000 - 0x220000:[Done]
 Warning: Default Environment Variables will take effect Only after RESET
+```
+
+# Using HDD/SSD in U-boot.
+
+**Connect the HDD/SSD to the eSATA port of the router and go to the U-Boot. To initialize the disk, execute the command -**
+```
+Marvell>> scsi init
+AHCI init for unit0
+SATA link 0 timeout.
+Target spinup took 0 ms.
+
+Error: SCSI Controller(s) 1B4B:9215 1B4B:9235 not found
+scanning bus for devices...
+  Device 0: (1:0) Vendor: ATA Prod.: Hitachi HTS54251 Rev: BBCO
+            Type: Hard Disk
+            Capacity: 152627.8 MB = 149.0 GB (312581808 x 512)
+Found 1 device(s).
+```
+**The mapped drive is found and now see its structure -**
+```
+Marvell>> scsi part
+
+Partition Map for SCSI device 0  --   Partition Type: DOS
+
+Part    Start Sector    Num Sectors     UUID            Type
+  1     2048            51355648        a7802e7f-01     83 Boot
+  2     51357696        2121728         a7802e7f-02     82
+  3     53479424        259102383       a7802e7f-03     83
+```
+**Can see its contents -**
+```
+Marvell>> ext4ls scsi 0:1
+<DIR>       4096 .
+<DIR>       4096 ..
+<DIR>      16384 lost+found
+<DIR>       4096 var
+<DIR>       4096 lib
+<DIR>       4096 usr
+<DIR>       4096 etc
+<DIR>       4096 bin
+<DIR>       4096 boot
+<DIR>       4096 dev
+<DIR>       4096 home
+<DIR>       4096 proc
+<DIR>       4096 root
+<DIR>       4096 run
+<DIR>       4096 sbin
+<DIR>       4096 sys
+<DIR>       4096 tmp
+<DIR>       4096 mnt
+<DIR>       4096 srv
+<DIR>       4096 opt
+<DIR>       4096 media
+         5056103 my-kernel-rango.img
+```
+**The use of HDD/SSD is almost no different from the use of USB-Flash drive, you can also read and write information.**
+**Here is an example of HDD/SSD usage in the router loading. To do this, change the environment variables `nandkernel` and `altnandkernel` -**
+```
+Marvell>> setenv nandboot 'scsi init;ext4load scsi 0:1 $defaultLoadAddr my-kernel-rango.img;bootm $defaultLoadAddr'
+Marvell>> setenv altnandboot 'scsi init;ext4load scsi 0:1 $defaultLoadAddr my-kernel-rango.img;bootm $defaultLoadAddr'
+Marvell>> saveenv
+Saving Environment to NAND...
+U-ENV offset == 0x200000
+Erasing Nand...
+Writing to Nand... U-ENV offset == 0x200000
+U-ENV offset == 0x200000
+done
 ```
