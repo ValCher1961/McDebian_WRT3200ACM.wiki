@@ -1,7 +1,9 @@
-# Using USB-Flash drive in U-boot.
+# Using external drives in U-Boot
 
-As it turned out, U-Boot WRT3200ACM can directly work with USB-Flash drive. U-Boot supports FAT, EXT2 and EXT4 file systems. FAT and EXT2 support read - only, EXT4 - read/write.
-The ability to exchange data via USB-Flash drive allows you to more flexibly organize the debugging of the new router software and partially abandon the use of the TFTP-server.
+As it turned out, U-Boot WRT3200ACM can directly work with external disks connected to USB 2.0/eSATA ports. U-Boot supports FAT, EXT2 and EXT4 file systems. FAT and EXT2 support read only, EXT4 - read/write. Data exchange between the router and the external storage makes it possible to organize the debugging of new software more flexibly and to partially refuse to use the TFTP-server.
+
+# Using USB-Flash drive
+
 For clarity of use, take a USB-Flash drive and create on it three sections with the file system FAT32, EXT2 and EXT4.
 
 **Install USB-Flash drive in the USB/SATA port we give the command -**
@@ -200,7 +202,7 @@ Erasing 0x200000 - 0x220000:[Done]
 Warning: Default Environment Variables will take effect Only after RESET
 ```
 
-# Using HDD/SSD in U-boot.
+# Using HDD/SSD
 
 **Connect the HDD/SSD to the eSATA port of the router and go to the U-Boot. To initialize the disk, execute the command -**
 ```
