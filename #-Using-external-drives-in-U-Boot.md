@@ -129,7 +129,15 @@ Marvell>> nand write 0x2000000 0x5a00000 0x4D2667
 NAND write: device 0 offset 0x5a00000, size 0x4d2667
  5056103 bytes written: OK
 ```
-_Note: The length of the received file is automatically entered into the variable -_ `$filesize` _in Formpte HEX, so that in the future it is possible to specify this variable -_ `nand write 0x2000000 0x0a00000 $filesize`
+_Note: In general, all records can be shortened if you use variables._
+* _The length of the recorded file in RAM is automatically written to the variable -_ `$filesize`,
+* _The starting address of the file location in RAM_ `0x2000000` _is recorded in the variable -_ `$defaultLoadAddr`,
+* _Also listed in the address variables of NAND -_ `$priKernAddr, $altKernAddr`.
+
+_Example of write command -_ 
+
+`nand write $defaultLoadAddr $priKernAddr $filesize` 
+
 
 **Also we can write the contents of NAND partition in USB-Flash drive, for example we will do it with U-boot -**
 ```
