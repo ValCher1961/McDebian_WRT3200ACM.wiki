@@ -119,9 +119,6 @@ Erasing at 0xa9e0000 -- 100% complete.
 OK
 ```
 **Write from memory to NAND kernel partitions.**
-
-_Note: You must recalculate the length of the my-kernel-rango.img file from the DEC system to HEX 
-[5056103 -> 0x4D2667]_
 ```
 Marvell>> nand write 0x2000000 0x0a00000 0x4D2667
 
@@ -132,6 +129,8 @@ Marvell>> nand write 0x2000000 0x5a00000 0x4D2667
 NAND write: device 0 offset 0x5a00000, size 0x4d2667
  5056103 bytes written: OK
 ```
+_Note: The length of the received file is automatically entered into the variable -_ `$filesize` _in Formpte HEX, so that in the future it is possible to specify this variable -_ `nand write 0x2000000 0x0a00000 $filesize`
+
 **Also we can write the contents of NAND partition in USB-Flash drive, for example we will do it with U-boot -**
 ```
 Marvell>> nand device 0
